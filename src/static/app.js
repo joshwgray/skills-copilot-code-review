@@ -8,6 +8,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const activityInput = document.getElementById("activity");
   const closeRegistrationModal = document.querySelector(".close-modal");
 
+  // Announcement banner elements
+  const announcementBanner = document.getElementById("announcement-banner");
+  const announcementText = document.getElementById("announcement-text");
+  const closeAnnouncement = document.getElementById("close-announcement");
+
   // Search and filter elements
   const searchInput = document.getElementById("activity-search");
   const searchButton = document.getElementById("search-button");
@@ -855,14 +860,54 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Announcement Banner Functions
+  function displayAnnouncement(text) {
+    announcementText.textContent = text;
+    announcementBanner.classList.remove("hidden");
+  }
+
+  function hideAnnouncement() {
+    announcementBanner.classList.add("hidden");
+  }
+
+  async function fetchAnnouncement() {
+    try {
+      const response = await fetch("/api/announcements/current");
+      if (response.ok) {
+        const data = await response.json();
+        if (data.text && data.text.trim() !== "") {
+          displayAnnouncement(data.text);
+        } else {
+          hideAnnouncement();
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching announcement:", error);
+    }
+  }
+
+  // Close announcement banner event listener
+  if (closeAnnouncement) {
+    closeAnnouncement.addEventListener("click", hideAnnouncement);
+  }
+
   // Expose filter functions to window for future UI control
   window.activityFilters = {
     setDayFilter,
     setTimeRangeFilter,
   };
 
+  // Expose announcement functions to window for admin control
+  window.announcements = {
+    displayAnnouncement,
+    hideAnnouncement,
+    fetchAnnouncement,
+  };
+
   // Initialize app
   checkAuthentication();
   initializeFilters();
   fetchActivities();
+  fetchAnnouncement();
+
 });
