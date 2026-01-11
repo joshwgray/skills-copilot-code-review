@@ -5,6 +5,7 @@ Announcements endpoints for the High School Management System API
 from fastapi import APIRouter, HTTPException
 from typing import Dict, Any
 from pydantic import BaseModel
+from datetime import datetime
 
 from ..database import announcements_collection
 
@@ -36,8 +37,6 @@ def get_current_announcement() -> Dict[str, Any]:
 @router.post("/current")
 def set_current_announcement(announcement: AnnouncementCreate) -> Dict[str, str]:
     """Set the current announcement (admin only)"""
-    from datetime import datetime
-    
     announcement_doc = {
         "_id": "current",
         "text": announcement.text,
